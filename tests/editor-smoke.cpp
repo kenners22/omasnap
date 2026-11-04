@@ -3744,6 +3744,20 @@ bool runEditorWindowConfigCheck(QString &error) {
     return false;
   }
 
+  if (!writeConf(QStringLiteral("[preview]\nkeep = true\n")))
+    return false;
+  const bool kept = loadPreviewKept(path);
+  if (!writeConf(QStringLiteral("[preview]\nkeep = false\n")))
+    return false;
+  const bool notKept = loadPreviewKept(path);
+  QFile::remove(path);
+  const bool keepDefault =
+      loadPreviewKept(QStringLiteral("/nonexistent/omasnap.conf"));
+  if (!kept || notKept || keepDefault) {
+    error = QStringLiteral("[preview] keep was not read as true-or-timed");
+    return false;
+  }
+
   if (!writeConf(QStringLiteral("[editor]\nbackdrop = translucent\n")))
     return false;
   const bool translucent = loadEditorWindowBackdropOpaque(path);
